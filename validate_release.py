@@ -10,6 +10,7 @@ from zipfile import BadZipFile, ZipFile
 REQUIRED_FILES = {
     "morpheus/SKILL.md",
     "morpheus/LICENSE.txt",
+    "morpheus/NOTICE.txt",
     "morpheus/agents/openai.yaml",
     "morpheus/references/model-template.md",
     "morpheus/references/morpheusml-doc.md",

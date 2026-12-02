@@ -10,6 +10,7 @@ Generated release layout:
     morpheus/
     |-- SKILL.md
     |-- LICENSE.txt
+    |-- NOTICE.txt
     |-- agents/openai.yaml
     `-- references/
         |-- model-template.md
@@ -629,6 +630,7 @@ def build() -> None:
     with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
         add_local_file(zf, SKILL_DIR / "SKILL.md", "morpheus/SKILL.md")
         add_local_file(zf, SKILL_DIR / "LICENSE.txt", "morpheus/LICENSE.txt")
+        add_local_file(zf, SKILL_DIR / "NOTICE.txt", "morpheus/NOTICE.txt")
 
         for source in sorted((SKILL_DIR / "references").glob("*.md")):
             add_local_file(zf, source, f"morpheus/references/{source.name}")

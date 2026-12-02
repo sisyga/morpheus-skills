@@ -4,7 +4,7 @@ description: Authors, translates, runs, validates, and debugs Morpheus/MorpheusM
 license: Apache-2.0
 metadata:
   author: MorpheusAI
-  version: "1.5.1"
+  version: "1.5.2"
 ---
 
 # Morpheus

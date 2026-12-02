@@ -166,5 +166,6 @@ systems developed at TU Dresden.
 
 The skill is licensed under Apache-2.0. See [LICENSE](LICENSE).
 
-Bundled Morpheus model files retain their original upstream licensing and attribution
-context.
+The MorpheusML documentation, the example models and the image assets bundled with the
+skill come from Morpheus and are distributed under the 3-clause BSD license; see
+[morpheus/NOTICE.txt](morpheus/NOTICE.txt), which ships with every release archive.
