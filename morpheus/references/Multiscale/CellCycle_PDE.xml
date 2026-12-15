@@ -2,10 +2,7 @@
 <MorpheusModel version="4">
     <Description>
         <Title>Example-CellCycle-MultiScale</Title>
-        <Details>- NOTE: cell Property 'dist' does not give correct values (see Logger): values are identical for all cells!
-
-
-ODE model of Xenopus oocyte cell cycle adopted from:
+        <Details>ODE model of Xenopus oocyte cell cycle coupled with a diffusing field and CPM cell division, adopted from:
 
 James Ferrell, Tony Yu-Chen Tsai and Qiong Yang (2011) Modeling the Cell Cycle: Why Do Certain Circuits Oscillate?, Cell 144, p874-885. http://dx.doi.org/10.1016/j.cell.2011.03.006</Details>
     </Description>
@@ -83,7 +80,10 @@ James Ferrell, Tony Yu-Chen Tsai and Qiong Yang (2011) Modeling the Cell Cycle: 
                     </Rule>
                 </Triggers>
             </CellDivision>
-            <Property symbol="dist" value="sqrt( (cell.center.x-size.x/2)^2 + (cell.center.y-size.y/2)^2 )  "/>
+            <Property symbol="dist" value="0.0"/>
+            <Equation symbol-ref="dist">
+                <Expression>sqrt((cell.center.x - size.x/2)^2 + (cell.center.y - size.y/2)^2)</Expression>
+            </Equation>
             <Mapper name="report field">
                 <Input value="g"/>
                 <Output symbol-ref="g_l" mapping="average"/>
@@ -161,6 +161,9 @@ James Ferrell, Tony Yu-Chen Tsai and Qiong Yang (2011) Modeling the Cell Cycle: 
             <Output>
                 <TextOutput/>
             </Output>
+            <Restriction>
+                <Celltype celltype="cells"/>
+            </Restriction>
             <!--    <Disabled>
         <Plots>
             <Plot time-step="0.25">

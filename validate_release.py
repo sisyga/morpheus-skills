@@ -12,6 +12,7 @@ REQUIRED_FILES = {
     "morpheus/LICENSE.txt",
     "morpheus/NOTICE.txt",
     "morpheus/agents/openai.yaml",
+    "morpheus/references/example-index.md",
     "morpheus/references/model-template.md",
     "morpheus/references/morpheusml-doc.md",
     "morpheus/references/cpm-examples.md",
@@ -52,11 +53,22 @@ def validate(archive_path: Path, profile: str) -> None:
             if missing:
                 raise SystemExit(f"Missing required release files: {missing}")
 
+            examples_markdown: dict[str, str] = {}
             for reference in sorted(REQUIRED_FILES):
                 if reference.endswith("-examples.md"):
                     text = archive.read(reference).decode("utf-8")
                     if "```xml" not in text:
                         raise SystemExit(f"Generated reference contains no XML: {reference}")
+                    examples_markdown[Path(reference).name] = text
+
+            from tools.build_example_index import render_example_index
+
+            expected_index = render_example_index(examples_markdown)
+            actual_index = archive.read("morpheus/references/example-index.md").decode("utf-8")
+            if actual_index != expected_index:
+                raise SystemExit(
+                    "morpheus/references/example-index.md in archive is out of sync with *-examples.md"
+                )
 
             corpus_files = {
                 name for name in names if name.startswith("morpheus/references/examples/")

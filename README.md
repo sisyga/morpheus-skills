@@ -104,9 +104,10 @@ unzip -o /tmp/morpheus.zip -d "$HOME/.claude/skills"
 
 The bundled package provides:
 
+- a cross-file example index (`references/example-index.md`) mapping models by dimension, lattice, and plugins;
 - a minimal MorpheusML model template;
 - MorpheusML element and attribute documentation;
-- curated CPM, PDE, ODE, multiscale, and miscellaneous examples;
+- curated CPM, PDE, ODE, multiscale, and miscellaneous examples (all verified MorpheusML v4);
 - supporting image assets used by selected examples.
 
 For unfamiliar, version-sensitive, or highly specialized features, the skill can also
@@ -120,6 +121,16 @@ Reference models establish valid structures and useful starting points. They do 
 by themselves, prove that a new simulation reproduces the requested biological
 behavior. The skill therefore distinguishes structural checks, reduced-scale runtime
 evidence, and full-scale results.
+
+## Version 1.6
+
+Version 1.6 hardens the skill for reliable Morpheus 2.4.1 CLI execution and model translation:
+
+- adds a **Top MorpheusML Physics & Runtime Pitfalls** reference covering `Diffusion`/`NodeLength` scaling, exact CLI syntax traps, native outputs, and silent unit/scoping gotchas;
+- adds an **Off-Lattice & Other-Simulator Translation Guide** (CompuCell3D, center-based/off-lattice including `MechanicalLink`, vertex approximation boundaries, and scale invariants);
+- aligns MCP tool routing with currently exposed tools and corrects the MorpheusML CLI version-upgrade note;
+- upgrades and fixes all bundled examples to clean MorpheusML v4 verified in Morpheus 2.4.1 CLI, removes legacy duplicates and unsupported `FlipCellMotion` examples, and fixes Doxygen typos in `references/morpheusml-doc.md`;
+- adds a deterministic cross-file mechanism and plugin index (`references/example-index.md`) plus automated CLI and index-sync verification scripts.
 
 ## Version 1.5
 

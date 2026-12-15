@@ -1,4 +1,5 @@
-<MorpheusModel version="5">
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
     <Description>
         <Title>Example-CellPolarity</Title>
         <Details>Chemotaxis of polarized cell
@@ -13,7 +14,9 @@ PDE Equation:
 - Switch on/off and change gradients </Details>
     </Description>
     <Global>
-        <Field value="l.x / lattice.x + rand_norm(0,0.2)" symbol="U"/>
+        <Field value="l.x / lattice.x + rand_norm(0,0.2)" symbol="U">
+            <Diffusion rate="0.0"/>
+        </Field>
         <!--    <Disabled>
         <Equation symbol-ref="U">
             <Expression>l.x / lattice.x +
@@ -56,34 +59,20 @@ PDE Equation:
         <CellType name="cells" class="biological">
             <VolumeConstraint target="5000" strength="0.1"/>
             <SurfaceConstraint mode="aspherity" target="1" strength="0.05"/>
-            <MembraneProperty name="A" value="0.5" symbol="A"/>
-            <MembraneProperty name="B" value="0.5" symbol="B"/>
-            <MembraneProperty name="chemotactic strength" value="0" symbol="c"/>
-            <MembraneProperty name="signal" value="0" symbol="s"/>
+            <MembraneProperty name="A" value="0.5" symbol="A">
+                <Diffusion rate="0.05"/>
+            </MembraneProperty>
+            <MembraneProperty name="B" value="0.5" symbol="B">
+                <Diffusion rate="1"/>
+            </MembraneProperty>
+            <MembraneProperty name="chemotactic strength" value="0" symbol="c">
+                <Diffusion rate="0"/>
+            </MembraneProperty>
+            <MembraneProperty name="signal" value="0" symbol="s">
+                <Diffusion rate="0"/>
+            </MembraneProperty>
             <Property value="0" symbol="l_U"/>
-            <!--    <Disabled>
-        <System solver="Dormand-Prince [adaptive, O(5)]" name="Substrate-Depletion">
-            <Rule symbol-ref="c">
-                <Expression>A^2*5e1</Expression>
-            </Rule>
-            <DiffEqn symbol-ref="A">
-                <Reaction>(rho*A^2) / B - mu_a * A + rho_a + 0.01*s
-</Reaction>
-                <Diffusion>0.05</Diffusion>
-            </DiffEqn>
-            <DiffEqn symbol-ref="B">
-                <Reaction>(rho*A^2) - mu_i * B
-</Reaction>
-                <Diffusion>0.2</Diffusion>
-            </DiffEqn>
-            <Constant value="0.01" symbol="rho_a"/>
-            <Constant value="0.03" symbol="mu_i"/>
-            <Constant value="0.02" symbol="mu_a"/>
-            <Constant value="0.001" symbol="rho"/>
-        </System>
-    </Disabled>
--->
-            <System solver="Dormand-Prince [adaptive, O(5)]" name="WavePinning">
+            <System solver="Dormand-Prince [adaptive, O(5)]" time-step="0.05" name="WavePinning">
                 <Constant value="0.067" symbol="k_0"/>
                 <Constant value="1" symbol="gamma"/>
                 <Constant value="0.25" symbol="delta"/>
@@ -92,12 +81,10 @@ PDE Equation:
                 <Constant name="Hill coefficient" value="4" symbol="n"/>
                 <Intermediate value="B*(k_0+ s + (gamma*A^n) / (K^n + A^n) ) - delta*A" symbol="F"/>
                 <DiffEqn symbol-ref="A">
-                    <Reaction>F</Reaction>
-                    <Diffusion>0.05</Diffusion>
+                    <Expression>F</Expression>
                 </DiffEqn>
                 <DiffEqn symbol-ref="B">
-                    <Reaction>-F</Reaction>
-                    <Diffusion>1</Diffusion>
+                    <Expression>-F</Expression>
                 </DiffEqn>
                 <Rule symbol-ref="c">
                     <Expression>A^2*1000</Expression>

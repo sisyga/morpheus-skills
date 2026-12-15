@@ -13,6 +13,7 @@ Generated release layout:
     |-- NOTICE.txt
     |-- agents/openai.yaml
     `-- references/
+        |-- example-index.md
         |-- model-template.md
         |-- morpheusml-doc.md
         |-- cpm-examples.md
@@ -632,15 +633,29 @@ def build() -> None:
         add_local_file(zf, SKILL_DIR / "LICENSE.txt", "morpheus/LICENSE.txt")
         add_local_file(zf, SKILL_DIR / "NOTICE.txt", "morpheus/NOTICE.txt")
 
-        for source in sorted((SKILL_DIR / "references").glob("*.md")):
-            add_local_file(zf, source, f"morpheus/references/{source.name}")
-
+        merged_examples: dict[str, str] = {}
         for category, title in CATEGORIES.items():
             markdown = merge_category_to_markdown(category, title)
             if markdown:
-                arcname = f"morpheus/references/{category.lower()}-examples.md"
-                zf.writestr(arcname, markdown)
-                print(f"  {arcname}")
+                merged_examples[f"{category.lower()}-examples.md"] = markdown
+
+        from tools.build_example_index import render_example_index
+
+        index_path = SKILL_DIR / "references" / "example-index.md"
+        expected_index = render_example_index(merged_examples)
+        if not index_path.is_file() or index_path.read_text(encoding="utf-8") != expected_index:
+            raise SystemExit(
+                f"Error: '{index_path}' is missing or out of sync with bundled examples. "
+                "Run `python3 tools/build_example_index.py` first."
+            )
+
+        for source in sorted((SKILL_DIR / "references").glob("*.md")):
+            add_local_file(zf, source, f"morpheus/references/{source.name}")
+
+        for filename, markdown in merged_examples.items():
+            arcname = f"morpheus/references/{filename}"
+            zf.writestr(arcname, markdown)
+            print(f"  {arcname}")
 
         add_tree_if_present(zf, SKILL_DIR / "agents", Path("morpheus/agents"))
         add_tree_if_present(zf, SKILL_DIR / "assets", Path("morpheus/assets"))

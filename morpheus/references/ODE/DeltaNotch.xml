@@ -1,25 +1,31 @@
-<MorpheusModel version="1">
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
     <Description>
         <Title>Example-DeltaNotch</Title>
         <Details>Collier, J. R. and Monk, N. A. M. and Maini, P. K. and Lewis, J. H. (1996) Pattern formation by lateral inhibition with feedback: a mathematical model of Delta-Notch intercellular signalling. Journal of Theoretical Biology, 183 (4). pp. 429-446.</Details>
     </Description>
     <Global>
-        <Variable symbol="D" value="0.0"/>
-        <Variable symbol="Dn" value="0.0"/>
-        <Variable symbol="N" value="0.0"/>
+        <Constant symbol="D" value="0.0"/>
+        <Constant symbol="Dn" value="0.0"/>
+        <Constant symbol="N" value="0.0"/>
     </Global>
     <Space>
         <Lattice class="hexagonal">
-            <Size value="20 20 0"/>
+            <Size symbol="size" value="20, 20, 0"/>
             <BoundaryConditions>
                 <Condition boundary="x" type="periodic"/>
                 <Condition boundary="y" type="periodic"/>
             </BoundaryConditions>
+            <Neighborhood>
+                <Order>1</Order>
+            </Neighborhood>
         </Lattice>
+        <SpaceSymbol symbol="space"/>
     </Space>
     <Time>
         <StartTime value="0"/>
         <StopTime value="30"/>
+        <TimeSymbol symbol="time"/>
         <RandomSeed value="1"/>
     </Time>
     <CellTypes>
@@ -27,8 +33,8 @@
             <Property symbol="D" value="0.0" name="Delta"/>
             <Property symbol="N" value="0.0" name="Notch"/>
             <Property symbol="Dn" value="0.0" name="Delta-Neighbors"/>
-            <System solver="runge-kutta" time-step="0.02">
-                <Constant symbol="a" value="1000" name="Delta_inhibition "/>
+            <System solver="Runge-Kutta [fixed, O(4)]" time-step="0.02">
+                <Constant symbol="a" value="1000" name="Delta_inhibition"/>
                 <Constant symbol="b" value="0.01" name="Notch-halftime"/>
                 <Constant symbol="n" value="2" name="cooperativity"/>
                 <DiffEqn symbol-ref="D">
@@ -72,14 +78,30 @@
             </Plot>
         </Gnuplotter>
         <Logger time-step="0.25">
-            <Format string="D N"/>
             <Input>
-                <Cell mapping="all" celltype="cells"/>
+                <Symbol symbol-ref="D"/>
+                <Symbol symbol-ref="N"/>
             </Input>
-            <Plot interval="20" every="2" terminal="png" persist="true">
-                <X-axis column="1"/>
-                <Y-axis columns="3 4"/>
-            </Plot>
+            <Output>
+                <TextOutput/>
+            </Output>
+            <Plots>
+                <Plot time-step="-1">
+                    <Style style="points"/>
+                    <Terminal terminal="png"/>
+                    <X-axis>
+                        <Symbol symbol-ref="time"/>
+                    </X-axis>
+                    <Y-axis>
+                        <Symbol symbol-ref="D"/>
+                        <Symbol symbol-ref="N"/>
+                    </Y-axis>
+                </Plot>
+            </Plots>
+            <Restriction>
+                <Celltype celltype="cells"/>
+            </Restriction>
         </Logger>
+        <ModelGraph include-tags="#untagged" format="svg" reduced="false"/>
     </Analysis>
 </MorpheusModel>

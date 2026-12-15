@@ -83,10 +83,6 @@
                 </Arrangement>
             </InitCellObjects>
         </Population>
-        <BoundaryValue boundary="x" value="matrix"/>
-        <BoundaryValue boundary="-x" value="matrix"/>
-        <BoundaryValue boundary="y" value="matrix"/>
-        <BoundaryValue boundary="-y" value="matrix"/>
         <BoundaryValue boundary="z" value="matrix"/>
         <BoundaryValue boundary="-z" value="matrix"/>
     </CellPopulations>

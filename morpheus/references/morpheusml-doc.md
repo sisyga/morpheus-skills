@@ -135,13 +135,13 @@ Location: Plugin Types » by Interface
 
 Location: Plugin Types » Interaction Plugins
 
-\ingropu ML_Contact
+Defines orientation-dependent (anisotropic) adhesive contact energies between neighboring CPM cells. (Contact interaction plugin.)
 
 # BoundingBox
 
 Custom symbol to access a cell's bounding box coordinates.
 
-**min-symbol** - symbol name for the lower edge of the bounding box **max-symbol** - symbol name for the lower edge of the bounding box
+**min-symbol** - symbol name for the lower edge of the bounding box **max-symbol** - symbol name for the upper edge of the bounding box
 
 # by Interface
 
@@ -189,7 +189,7 @@ Location: Plugin Types
 
 - Chemotaxis: Energetically favors updates in direction of increasing concentration in Field .
 - DirectedMotion
-- FlipCellMotion: Exchanges cell positions (spin flips). For CA-like models.
+- FlipCellMotion: Exchanges cell positions (spin flips). For CA-like models. Note: not compiled in standard Morpheus 2.4.1 CLI builds (`Unknown plugin FlipCellMotion`).
 - FreezeMotion
 - Haptotaxis
 - MargolusDiffusion: Diffusion operator for CA-like models.
@@ -420,7 +420,7 @@ Location: MorpheusML » CellTypes
 - MembraneRules
 - Chemotaxis: Energetically favors updates in direction of increasing concentration in Field .
 - DirectedMotion
-- FlipCellMotion: Exchanges cell positions (spin flips). For CA-like models.
+- FlipCellMotion: Exchanges cell positions (spin flips). For CA-like models. Note: not compiled in standard Morpheus 2.4.1 CLI builds (`Unknown plugin FlipCellMotion`).
 - FreezeMotion
 - Haptotaxis
 - MargolusDiffusion: Diffusion operator for CA-like models.
@@ -608,7 +608,7 @@ Currently the algorithm exclusively works in 2D lattices.
 ## Example
 
 ``` xml
-<Connectivity />
+<ConnectivityConstraint />
 ```
 
 # Constant
@@ -1018,7 +1018,7 @@ Execute script along the simulation in a background process.
 
 Location: MorpheusML » Global
 
-Simulates a given ExtSymbol model using the external library XXX.
+Couples a Morpheus symbol to an external library (developer/extension hook; requires a compiled external library plugin).
 
 # Field
 
@@ -1055,7 +1055,7 @@ Optionally, a **Diffusion** rate may be specified.
 
 Location: MorpheusML » CellTypes » CellType; Plugin Types » Cell Motility Plugin
 
-Exchanges cell positions (spin flips). For CA-like models.
+Exchanges cell positions (spin flips). For CA-like models. Note: not compiled in standard Morpheus 2.4.1 CLI builds (`Unknown plugin FlipCellMotion`).
 
 Randomly exchanges cell positions. Used to model cell motility in CA-like models.
 
