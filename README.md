@@ -124,7 +124,13 @@ evidence, and full-scale results.
 
 ## Version 1.6
 
-Version 1.6 hardens the skill for reliable Morpheus 2.4.1 CLI execution and model translation:
+Version 1.6.1 refines tool routing, workflow checks, and CLI details:
+
+- aligns `Tool Selection` with the 7-tool Morpheus MCP surface (`render_pdf_pages`, `write_model_xml`, `lint_morpheus_model`, `smoke_test_morpheus`, `run_morpheus_model`, `inspect_morpheus_csv`, `sample_output_images`) and directs bundled reference and log lookups to shell search (`rg`/`grep`);
+- strengthens workflow Steps 1, 6, and 7 with upfront physical-to-lattice scale mapping, quantitative CSV verification alongside visual frames, and optional mechanistic/multi-seed robustness checks;
+- clarifies Morpheus 2.4.1 CLI behavior for `#RRGGBB` hex colors vs GUI-compatible `cpmColors` and capitalized short solver names.
+
+Version 1.6.0 hardens the skill for reliable Morpheus 2.4.1 CLI execution and model translation:
 
 - adds a **Top MorpheusML Physics & Runtime Pitfalls** reference covering `Diffusion`/`NodeLength` scaling, exact CLI syntax traps, native outputs, and silent unit/scoping gotchas;
 - adds an **Off-Lattice & Other-Simulator Translation Guide** (CompuCell3D, center-based/off-lattice including `MechanicalLink`, vertex approximation boundaries, and scale invariants);

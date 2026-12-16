@@ -4,7 +4,7 @@ description: Authors, translates, runs, validates, and debugs Morpheus/MorpheusM
 license: Apache-2.0
 metadata:
   author: MorpheusAI
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # Morpheus
@@ -19,6 +19,7 @@ For create, translate, fix, or reproduce tasks, run the model by default when Mo
 
 1. **Ground the target.** State the model class, requested observable, and material assumptions.
    - For paper-based work, use text and methods for mechanisms, entities, equations, parameters, and initial or boundary conditions.
+   - Map physical-to-lattice scales upfront (`NodeLength`, `MCSDuration`, target cell volume in lattice sites, time horizon, and quantitative target values or ranges from the paper).
    - Use relevant figures, captions, and surrounding text for qualitative targets such as clustering, fronts, stripes, spots, gradients, lumen formation, or invasion.
    - Record inferred or approximated values instead of presenting them as reported facts.
    - If the source uses another simulator or formalism, consult [Off-Lattice & Other-Simulator Translation Guide](#off-lattice--other-simulator-translation-guide) to translate its biology, scales, and observables before writing XML.
@@ -28,10 +29,11 @@ For create, translate, fix, or reproduce tasks, run the model by default when Mo
 5. **Run at reduced scale first.** For create, translate, fix, or reproduce tasks, create a separate reduced-scale configuration whenever Morpheus execution is available. Use smaller lattice dimensions, fewer cells or population members, and a shorter `StopTime` as appropriate. Preserve the mechanisms, geometry class, boundary types, and relative parameter relationships needed for the reduced run to remain meaningful. If execution is unavailable, leave runtime and phenotype explicitly unverified and continue to step 8 with structural validation only.
 6. **Iterate at reduced scale.**
    - Confirm exit code zero, progression to `StopTime`, configured PNG and/or CSV outputs, and no remaining stderr error.
-   - Inspect early and late frames and compare observed morphology or dynamics with the requested phenomenon.
+   - Inspect early and late frames alongside quantitative CSV observables (initial/min/max/final values, NaN/Inf checks, and actual dynamical change from `t0`), not PNG appearance alone, and compare with the requested phenomenon.
    - Make one conservative, evidence-backed correction at a time and repeat the reduced run.
    - Estimate whether the target-scale run fits the available time and resources. Do not scale up while failures, timeouts, or unexplained behavior remain.
 7. **Validate at target scale.** After the reduced-scale gate passes, restore the target dimensions, populations, and duration. Run the target model and repeat both the technical and visual or biological evidence checks. Reduced-scale success does not establish a scale-dependent target phenotype.
+   - Optional robustness check: when time permits and mechanisms or stochasticity are central, verify the candidate with a quick mechanistic sanity check (e.g., disabling a key coupling via `--set` or a scratch copy) and/or a second `--seed` on stochastic models, without overwriting the canonical model.
 8. **Report the result.** Distinguish structural validation, reduced-scale behavior, and target-scale evidence. State anything that could not be executed or verified.
 
 ## MorpheusML Quick Reference
@@ -66,7 +68,7 @@ Check these before every simulation run; most cause either an immediate CLI cras
 - **Exact CLI syntax traps:**
   - CSV delimiter: `<TextOutput separator="comma"/>` (valid values: `tab`, `comma`, `semicolon` — never `separator=","`).
   - Frozen/immotile cells: `<FreezeMotion><Condition>1</Condition></FreezeMotion>` (never bare `<FreezeMotion/>` or an attribute `condition="1"`).
-  - Exact `System/@solver` strings: `"Dormand-Prince [adaptive, O(5)]"`, `"Cash-Karp [adaptive, O(5)]"`, `"Bogacki-Shampine [adaptive, O(3)]"`, `"Runge-Kutta [fixed, O(4)]"`, `"Heun [fixed, O(2)]"`, `"Euler [fixed, O(1)]"`, or `"Euler-Maruyama [stochastic, O(1)]"` — never short names like `"Euler"` or `"runge-kutta"`.
+  - Exact `System/@solver` strings: `"Dormand-Prince [adaptive, O(5)]"`, `"Cash-Karp [adaptive, O(5)]"`, `"Bogacki-Shampine [adaptive, O(3)]"`, `"Runge-Kutta [fixed, O(4)]"`, `"Heun [fixed, O(2)]"`, `"Euler [fixed, O(1)]"`, or `"Euler-Maruyama [stochastic, O(1)]"` — capitalized short names like `"Euler"` or `"RK4"` fail in the CLI.
 - **Always emit native `<Gnuplotter>` PNGs and `<Logger>` CSVs inside `model.xml`.** Never rely solely on `<TiffPlotter>` plus external Python postprocessing for primary visualization or quantitative checks.
 - **Silent physics, unit, and scoping gotchas:**
   - `ShapeSurface/@scaling`: use `"norm"` (isotropic perimeter/interface length in node lengths) for new models; `"none"` counts raw neighbor sites, `"size"` uses neighborhood fraction, and `"compat-cc3d"` emulates legacy unscaled 1st-order CompuCell3D surface/contact conventions.
@@ -77,7 +79,7 @@ Check these before every simulation run; most cause either an immediate CLI cras
   - `MCSDuration` links CPM Monte Carlo Steps to global simulation time; keep it synchronized with `StopTime`, `System/@time-step`, and physical rates.
   - `medium` `CellType` (or `<Global>`): define a `0` `<Constant>`/`<Property>` for any cell symbol referenced in global PDE `DiffEqn` expressions so medium sites resolve cleanly.
   - `MechanicalLink` only forms spring links between cells of the **same `CellType`**.
-  - `ColorMap` colors must use valid named `cpmColors` (e.g., `white`, `black`, `red`, `blue`, `green`, `yellow`, `orange`, `cyan`, `magenta`, `gray`, `light-blue`, `dark-green`) — never `#RRGGBB` hex codes.
+  - `ColorMap` colors: Morpheus CLI accepts `#RRGGBB` hex colors, while Morpheus GUI Fixboard replaces them with named `cpmColors` (e.g., `white`, `black`, `red`, `blue`, `green`, `yellow`, `orange`, `cyan`, `magenta`, `gray`, `light-blue`, `dark-green`); use named colors when GUI compatibility is needed.
   - `Logger` CSV aggregation & exact $N$-point sampling: aggregate cell/field quantities with `<Mapper>` (`sum`, `average`, `minimum`, `maximum`) into global `<Variable>` symbols before logging population summaries. To log exactly $N$ evenly spaced points including both `StartTime` ($t_0$) and `StopTime` ($t_1$), set `time-step="(t_1 - t_0) / (N - 1)"` (e.g., $t \in [0, 100]$ with 11 points uses `time-step="10"`).
 
 ## Off-Lattice & Other-Simulator Translation Guide
@@ -133,15 +135,17 @@ Match external material to the installed Morpheus version. The Morpheus CLI is s
 
 ### Tool Selection
 
-When the Morpheus MCP server is available, use its tools as the primary interface. Tool names below are fully qualified with the server name `morpheus`; if the server is registered under another name, substitute that name.
+When the Morpheus MCP server is available, use its 7 exposed tools as the primary interface. Tool names below are fully qualified with the server name `morpheus`; if the server is registered under another name, substitute that name.
 
-- Discover and read bundled references with `morpheus:list_references`, `morpheus:read_reference`, and `morpheus:read_file_text` (e.g., for `references/example-index.md` or logs/CSVs).
-- Render only the PDF pages needed to inspect target figures, equations, or parameter tables with `morpheus:render_pdf_pages`.
-- Write and structurally validate generated XML with `morpheus:write_model_xml`.
-- Run simulations with `morpheus:run_morpheus_model`; inspect results with `morpheus:summarize_morpheus_run`, `morpheus:sample_output_images`, and `morpheus:evaluate_technical_run` as appropriate.
-- Inspect returned PNGs directly with an image-capable tool and logs or CSV files with `morpheus:read_file_text`.
+- `morpheus:render_pdf_pages` — render only relevant PDF pages (figures, equations, parameter tables).
+- `morpheus:write_model_xml` — write and version canonical `model.xml` with static structural and pitfall checks.
+- `morpheus:lint_morpheus_model` — run deterministic preflight linting plus a zero-step Morpheus parser/symbol dry-run before executing an attempt.
+- `morpheus:smoke_test_morpheus` — run a short-horizon pilot in `.smoke_tests/` with `--perf-stats`, projected full-run runtime warning, and early NaN/Inf check (supports Step 5).
+- `morpheus:run_morpheus_model` — execute full numbered attempts (supports `--seed` and `--set` parameter overrides; returns head+tail logs and a compact CSV digest).
+- `morpheus:inspect_morpheus_csv` — auto-parse Logger CSV/TSV outputs (per-cell or time-series) for time coverage, NaN/Inf counts, and quantitative summary stats.
+- `morpheus:sample_output_images` — select representative PNGs (and optional 640px contact sheet) to inspect directly with an image-capable tool.
 
-Use direct filesystem or CLI operations when MCP is unavailable, lacks the needed operation, or the user explicitly requests CLI commands.
+Search and read bundled references (`references/example-index.md`, `references/morpheusml-doc.md`, `references/*-examples.md`) and run logs or text files directly with shell tools (`rg`/`grep`). Use direct filesystem or CLI operations when MCP is unavailable, lacks the needed operation, or the user explicitly requests CLI commands.
 
 ### CLI Fallback
 
